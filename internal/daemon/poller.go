@@ -3,11 +3,22 @@ package daemon
 
 import (
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/brycehanscomb/claude-tracker/internal/session"
 	"github.com/brycehanscomb/claude-tracker/internal/tmux"
 )
+
+// processExists checks if a process with the given PID is still running.
+func processExists(pid int) bool {
+	if pid <= 0 {
+		return false
+	}
+	// On Unix, sending signal 0 checks if process exists without affecting it
+	err := syscall.Kill(pid, 0)
+	return err == nil
+}
 
 // Poller periodically checks tmux panes for state changes.
 type Poller struct {
@@ -79,9 +90,17 @@ func (p *Poller) pollWaitingSessions() {
 }
 
 func (p *Poller) inspectPane(s *session.Session) {
+	// Check if the session's process is still alive
+	if !processExists(s.PID) {
+		p.registry.Update(s.ID, func(sess *session.Session) {
+			sess.End()
+		})
+		return
+	}
+
 	content, err := tmux.CapturePaneN(s.TmuxPane, 50)
 	if err != nil {
-		// Pane might be gone
+		// Pane might be gone but process still exists - mark disconnected
 		p.registry.Update(s.ID, func(sess *session.Session) {
 			sess.SetState(session.StateDisconnected)
 		})
