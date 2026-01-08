@@ -57,11 +57,34 @@ internal/hooks
 
 ### State Detection
 
-The poller uses tmux pane content inspection (`internal/tmux/tmux.go`) to detect:
+The poller uses tmux pane content inspection (`internal/tmux/tmux.go`) to detect session state.
+
+#### TUI Semantic Parsing
+
+Claude Code's terminal UI has a consistent structure that we parse semantically:
+
+```
+[content...]
+──────────────────────────────  (separator 1)
+>                               (prompt line)
+──────────────────────────────  (separator 2)
+  ⏵⏵ accept edits on...         (footer: left=status, right=notices)
+```
+
+The `ParseTUI()` function extracts:
+- **Content**: Everything above the first separator
+- **PromptLine**: The line between the two separators (contains `>` and user input)
+- **Footer**: The line below the second separator (UI status indicators)
+
+This semantic approach is more reliable than pattern matching because it understands the TUI structure rather than searching for patterns that may appear in content.
+
+#### Pattern-Based Detection (Fallback)
+
+When TUI parsing fails (e.g., non-Claude Code terminals), we fall back to pattern matching:
 - **Thinking**: Presence of spinner characters (⠋⠙⠹ etc.)
 - **Approval**: Patterns like `[Y/n]`, `Allow?`, `Proceed?`
 - **Question**: Patterns ending with `?` or phrases like "Would you like"
-- **Prompt**: Lines ending with `>`, `?`, or `$`
+- **Prompt**: Lines matching `^>[\s\u00a0]*$` (handles non-breaking space after `>`)
 
 ### API Endpoints
 
