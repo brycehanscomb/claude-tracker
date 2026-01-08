@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"github.com/brycehanscomb/claude-tracker/internal/client"
+	"github.com/brycehanscomb/claude-tracker/internal/completion"
 	"github.com/brycehanscomb/claude-tracker/internal/daemon"
 	"github.com/brycehanscomb/claude-tracker/internal/hooks"
 )
@@ -31,6 +32,8 @@ func main() {
 		fmt.Printf("claude-tracker %s\n", version)
 	case "help", "--help", "-h":
 		printUsage()
+	case "completion":
+		runCompletion(os.Args[2:])
 
 	// Hook commands
 	case "register":
@@ -200,5 +203,25 @@ func runHookCommand(fn func(*hooks.Handler) error) {
 			fmt.Fprintf(os.Stderr, "claude-tracker: %v\n", err)
 		}
 		os.Exit(0) // Exit 0 to not block Claude
+	}
+}
+
+func runCompletion(args []string) {
+	if len(args) == 0 {
+		fmt.Println("Usage: claude-tracker completion <shell>")
+		fmt.Println("Shells: bash, zsh, fish")
+		os.Exit(1)
+	}
+
+	switch args[0] {
+	case "bash":
+		fmt.Print(completion.BashCompletion)
+	case "zsh":
+		fmt.Print(completion.ZshCompletion)
+	case "fish":
+		fmt.Print(completion.FishCompletion)
+	default:
+		fmt.Fprintf(os.Stderr, "Unknown shell: %s\n", args[0])
+		os.Exit(1)
 	}
 }
