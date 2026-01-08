@@ -11,67 +11,119 @@ Add the following to your Claude Code settings file at `~/.claude/settings.json`
   "hooks": {
     "SessionStart": [
       {
-        "type": "command",
-        "command": "claude-tracker register"
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "claude-tracker register"
+          }
+        ]
       }
     ],
     "SessionEnd": [
       {
-        "type": "command",
-        "command": "claude-tracker end"
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "claude-tracker end"
+          }
+        ]
       }
     ],
     "Stop": [
       {
-        "type": "command",
-        "command": "claude-tracker stop"
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "claude-tracker stop"
+          }
+        ]
       }
     ],
     "PreToolUse": [
       {
-        "type": "command",
-        "command": "claude-tracker tool-start"
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "claude-tracker tool-start"
+          }
+        ]
       }
     ],
     "PostToolUse": [
       {
-        "type": "command",
-        "command": "claude-tracker tool-end"
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "claude-tracker tool-end"
+          }
+        ]
       }
     ],
     "PermissionRequest": [
       {
-        "type": "command",
-        "command": "claude-tracker permission-request"
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "claude-tracker permission-request"
+          }
+        ]
       }
     ],
     "Notification": [
       {
-        "type": "command",
-        "command": "claude-tracker notification"
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "claude-tracker notification"
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
       {
-        "type": "command",
-        "command": "claude-tracker user-prompt"
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "claude-tracker user-prompt"
+          }
+        ]
       }
     ],
     "PreCompact": [
       {
-        "type": "command",
-        "command": "claude-tracker pre-compact"
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "claude-tracker pre-compact"
+          }
+        ]
       }
     ],
     "SubagentStop": [
       {
-        "type": "command",
-        "command": "claude-tracker subagent-stop"
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "claude-tracker subagent-stop"
+          }
+        ]
       }
     ]
   }
 }
 ```
+
+> **Note:** The `matcher` field specifies which events trigger the hook. Use `"*"` to match all events, or a specific tool name like `"Bash"` to filter.
 
 ## Hook Commands
 
