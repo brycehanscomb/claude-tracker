@@ -72,3 +72,80 @@ func TestNewSession(t *testing.T) {
 		t.Error("StartedAt should be set")
 	}
 }
+
+func TestRegistryAddGet(t *testing.T) {
+	r := NewRegistry()
+	s := NewSession("sess_1", ModeTmux, "%1", 123, "/home", "proj")
+
+	r.Add(s)
+
+	got, ok := r.Get("sess_1")
+	if !ok {
+		t.Fatal("session not found")
+	}
+	if got.ID != "sess_1" {
+		t.Errorf("got %q, want %q", got.ID, "sess_1")
+	}
+}
+
+func TestRegistryList(t *testing.T) {
+	r := NewRegistry()
+	r.Add(NewSession("sess_1", ModeTmux, "%1", 123, "/home", "proj1"))
+	r.Add(NewSession("sess_2", ModeTmux, "%2", 124, "/home", "proj2"))
+
+	list := r.List()
+	if len(list) != 2 {
+		t.Errorf("got %d sessions, want 2", len(list))
+	}
+}
+
+func TestRegistryRemove(t *testing.T) {
+	r := NewRegistry()
+	r.Add(NewSession("sess_1", ModeTmux, "%1", 123, "/home", "proj"))
+
+	r.Remove("sess_1")
+
+	_, ok := r.Get("sess_1")
+	if ok {
+		t.Error("session should be removed")
+	}
+}
+
+func TestRegistryActiveOnly(t *testing.T) {
+	r := NewRegistry()
+	s1 := NewSession("sess_1", ModeTmux, "%1", 123, "/home", "proj1")
+	s2 := NewSession("sess_2", ModeTmux, "%2", 124, "/home", "proj2")
+	s2.End()
+
+	r.Add(s1)
+	r.Add(s2)
+
+	active := r.ListActive()
+	if len(active) != 1 {
+		t.Errorf("got %d active, want 1", len(active))
+	}
+	if active[0].ID != "sess_1" {
+		t.Errorf("got %q, want sess_1", active[0].ID)
+	}
+}
+
+func TestRegistryCleanup(t *testing.T) {
+	r := NewRegistry()
+	s := NewSession("sess_1", ModeTmux, "%1", 123, "/home", "proj")
+	s.End()
+	// Backdate the end time
+	past := time.Now().Add(-10 * time.Minute)
+	s.EndedAt = &past
+
+	r.Add(s)
+
+	removed := r.Cleanup(5 * time.Minute)
+	if removed != 1 {
+		t.Errorf("got %d removed, want 1", removed)
+	}
+
+	_, ok := r.Get("sess_1")
+	if ok {
+		t.Error("session should be cleaned up")
+	}
+}
