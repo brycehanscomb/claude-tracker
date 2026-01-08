@@ -32,6 +32,7 @@ type Daemon struct {
 	config   Config
 	registry *session.Registry
 	server   *Server
+	poller   *Poller
 	stopCh   chan struct{}
 }
 
@@ -58,6 +59,10 @@ func (d *Daemon) Run() error {
 	// Start cleanup goroutine
 	go d.cleanupLoop()
 
+	// Start poller
+	d.poller = NewPoller(d.registry)
+	d.poller.Start()
+
 	// Handle signals
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
@@ -82,6 +87,9 @@ func (d *Daemon) Run() error {
 // Stop gracefully stops the daemon.
 func (d *Daemon) Stop() error {
 	close(d.stopCh)
+	if d.poller != nil {
+		d.poller.Stop()
+	}
 	if d.server != nil {
 		return d.server.Stop()
 	}
