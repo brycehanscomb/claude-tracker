@@ -48,6 +48,13 @@ var (
 		regexp.MustCompile(`\?\?`),                  // Nullish coalescing
 	}
 
+	// Elicitation patterns (multi-select UI from AskUserQuestion tool)
+	elicitationPatterns = []*regexp.Regexp{
+		regexp.MustCompile(`Enter to select`),
+		regexp.MustCompile(`Tab/Arrow keys to navigate`),
+		regexp.MustCompile(`Esc to cancel`),
+	}
+
 	// Separator line character (box drawing horizontal)
 	separatorChar = '─' // U+2500
 )
@@ -211,6 +218,16 @@ func DetectPrompt(content string) bool {
 func DetectThinking(content string) bool {
 	for _, s := range spinnerChars {
 		if strings.Contains(content, s) {
+			return true
+		}
+	}
+	return false
+}
+
+// DetectElicitation returns true if the content shows an elicitation UI (multi-select question).
+func DetectElicitation(content string) bool {
+	for _, p := range elicitationPatterns {
+		if p.MatchString(content) {
 			return true
 		}
 	}

@@ -6,6 +6,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/brycehanscomb/claude-tracker/internal/classifier"
 	"github.com/brycehanscomb/claude-tracker/internal/session"
 	"github.com/brycehanscomb/claude-tracker/internal/tmux"
 )
@@ -116,32 +117,5 @@ func (p *Poller) inspectPane(s *session.Session) {
 }
 
 func (p *Poller) detectState(content string, currentState session.State) session.State {
-	// Check for thinking indicator first
-	if tmux.DetectThinking(content) {
-		return session.StateThinking
-	}
-
-	// Check for approval prompt
-	if tmux.DetectApproval(content) {
-		return session.StateWaitingForApproval
-	}
-
-	// Check for prompt
-	if tmux.DetectPrompt(content) {
-		// Prompt is showing - check if there's a question
-		if tmux.DetectQuestion(content) {
-			return session.StateWaitingForClarification
-		}
-		return session.StateWaitingForInput
-	}
-
-	// If we were waiting and now there's no prompt, probably thinking
-	if currentState == session.StateWaitingForInput ||
-		currentState == session.StateWaitingForClarification ||
-		currentState == session.StateWaitingForResponse {
-		return session.StateThinking
-	}
-
-	// Keep current state
-	return currentState
+	return classifier.Classify(content, currentState)
 }

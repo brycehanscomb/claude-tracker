@@ -134,3 +134,55 @@ func TestDetectThinking(t *testing.T) {
 		t.Error("should not detect thinking without spinner")
 	}
 }
+
+func TestDetectElicitation(t *testing.T) {
+	tests := []struct {
+		name    string
+		content string
+		want    bool
+	}{
+		{
+			name: "multi-select UI",
+			content: `Which features would you like to explore?
+
+> 1. [ ] Session management
+  2. [ ] State detection
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel`,
+			want: true,
+		},
+		{
+			name:    "enter to select pattern",
+			content: "Enter to select",
+			want:    true,
+		},
+		{
+			name:    "tab arrow keys pattern",
+			content: "Tab/Arrow keys to navigate",
+			want:    true,
+		},
+		{
+			name:    "esc to cancel pattern",
+			content: "Esc to cancel",
+			want:    true,
+		},
+		{
+			name:    "regular question",
+			content: "What would you like to do?",
+			want:    false,
+		},
+		{
+			name:    "regular prompt",
+			content: "Some output\n> ",
+			want:    false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := DetectElicitation(tt.content); got != tt.want {
+				t.Errorf("DetectElicitation() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
