@@ -1,6 +1,10 @@
 # claude-tracker
 
-Track Claude Code sessions across tmux panes, exposing state via Unix socket API.
+Track Claude Code sessions and their state exposing state via Unix socket API.
+
+![claude-tracker screenshot](docs/screenshot.png)
+
+This is used as the underlying engine for apps like [claude-top](https://github.com/brycehanscomb/claude-top).
 
 ## Features
 
